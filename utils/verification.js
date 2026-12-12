@@ -17,13 +17,13 @@ const verifyUserInput = {
     } else if (Number(inputCode) <= 0 || Number(inputCode) > menuLimit) {
       return false;
     } else {
-      return inputCode;
+      return inputCode - 1;
     }
   },
   quantiy: async (userAnswer) => {
     let verify = true;
     while (verify) {
-      const input = await userAnswer("Masukan jumlah item : ");
+      const input = await userAnswer("How many do you want to order : ");
       const inputCode = Number(input);
       if (
         input === "" ||
@@ -31,7 +31,7 @@ const verifyUserInput = {
         inputCode <= 0 ||
         inputCode % 1 !== 0
       ) {
-        console.log("Inputan Salah!!");
+        console.log("Invalid input!!");
       } else {
         verify = false;
         return inputCode;

@@ -1,6 +1,26 @@
 import verifyUserInput from "../utils/verification.js";
-import { cartItems } from "../data/items.js";
-// import { menuCategories } from "../data/items.js";
+import { cartItems, menuCategories } from "../data/items.js";
+
+function formatRupiah(num, { withDecimal = false } = {}) {
+  const value = Number(num);
+
+  if (num === null || num === undefined || num === "" || Number.isNaN(value)) {
+    return " Rp.0";
+  }
+
+  const isNegative = value < 0;
+  const formattedNumber = new Intl.NumberFormat("id-ID", {
+    minimumFractionDigits: withDecimal ? 2 : 0,
+    maximumFractionDigits: withDecimal ? 2 : 0,
+  }).format(Math.abs(value));
+
+  return ` ${isNegative ? "-" : ""}Rp.${formattedNumber}`;
+}
+
+function separateCamelCase(str) {
+  let upperChar = str.slice(0, 1).toUpperCase() + str.slice(1);
+  return upperChar.replace(/([a-z])([A-Z])/, "$1 $2");
+}
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -14,6 +34,7 @@ const addToCart = (obj, quantity) => {
   if (exist) {
     const idxCart = cartItems.findIndex((item) => item.menu.name === obj.name);
     cartItems[idxCart].jumlah += quantity;
+    cartItems[idxCart].subtotal = cartItems[idxCart].jumlah * obj.price;
   } else {
     const newObj = {};
     newObj.menu = obj;
@@ -24,13 +45,15 @@ const addToCart = (obj, quantity) => {
 };
 
 const showMenu = (data) => {
-  const [categoryMenu] = Object.keys(data);
-  const [items] = Object.values(data);
-  console.log(`===============   ${categoryMenu}  ===============\n`);
+  const category = Object.keys(data);
+  const items = Object.values(data)[0];
+  console.log(
+    "=============== " +
+      separateCamelCase(category.toString()) +
+      " ===============\n",
+  );
   items.forEach((item, index) => {
-    console.log(
-      `${index + 1}.   ${item.name}  : Rp.${item.price.toLocaleString("id-ID")}`,
-    );
+    console.log(index + 1 + ". " + item.name + " :" + formatRupiah(item.price));
   });
   console.log("0.   Kembali");
   console.log("\n=============================================");
@@ -61,11 +84,11 @@ const menuSelection = async (data, userAnswer) => {
           addToCart(itemSelect, quan);
           console.log("\nBerhasil ditambahkan ke Keranjang");
           const cont = (
-            await userAnswer("Apakah ingin lanjut berbelanja ? (ya/tidak) : ")
+            await userAnswer("Do you want add another menu ? (yes/no) : ")
           )
             .trim()
             .toLowerCase();
-          if (cont === "tidak" || cont === "t") {
+          if (cont === "no" || cont === "n") {
             show = false;
           }
           clearScreen();
@@ -103,10 +126,10 @@ const categories = async (data, userAnswer) => {
       const [category] = Object.keys(menuData);
       console.log(`${index + 1}.${formatCategoryLabel(category)}`);
     });
-    console.log(" │   0. Keluar          │");
+    console.log(" │   0. Exit          │");
     console.log("  ====================== \n");
 
-    const answer = parseInt(await userAnswer("Pilih kategori: "));
+    const answer = parseInt(await userAnswer("Choose your category menu: "));
     switch (answer) {
       case 1:
         await menuSelection(data[0], userAnswer);
