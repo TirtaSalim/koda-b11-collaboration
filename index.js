@@ -26,9 +26,15 @@ async function ask(question) {
   return res.trim();
 }
 
+const clearScreen = () => {
+  console.clear();
+  process.stdout.write("\x1b[3J\x1b[2J\x1b[H");
+};
+
 let start = true;
 
 do {
+  clearScreen();
   console.log("");
   console.log("  ====================== ");
   console.log(" |         McD          │");
@@ -44,16 +50,20 @@ do {
 
   switch (selection) {
     case 1:
-      await categories(menuCategories,prompt,ask);
+      clearScreen();
+      await categories(menuCategories, prompt, ask);
       break;
     case 2:
+      clearScreen();
       await cart(prompt);
       break;
     case 3:
+      clearScreen();
       displayHistory();
       break;
     case 4:
       start = false;
+      clearScreen();
       exitMenu();
       break;
     default:

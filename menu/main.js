@@ -31,38 +31,56 @@ const showMenu = (data) => {
 };
 
 //showMenu is expected as a function and data is an array ex. (menuCategories[index].key)
+const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const clearScreen = () => {
+  console.clear();
+  process.stdout.write("\x1b[3J\x1b[2J\x1b[H");
+};
+
 const menuSelection = async (data, userAnswer) => {
   let show = true;
+  clearScreen(); // bersihkan tampilan kategori sebelumnya saat masuk ke daftar menu
 
   while (show) {
     showMenu(data);
     const [item] = Object.values(data);
-    const answer = await userAnswer("Pilih menu pilihan anda : ");
+    const answer = (await userAnswer("Pilih menu pilihan anda : ")).trim();
+
     if (answer === "keluar") {
       show = false;
+      clearScreen();
     } else {
       const itemSelect = item[verifyUserInput.menuItem(answer, data.length)];
+
       if (itemSelect) {
         const quan = await verifyUserInput.quantiy(userAnswer);
+
         if (quan) {
           addToCart(itemSelect, quan);
-          console.log("Berhasil ditambahkan ke Keranjang");
+          console.log("\nBerhasil ditambahkan ke Keranjang");
+
           const cont = (
             await userAnswer("Apakah ingin lanjut berbelanja ? (ya/tidak) : ")
           )
             .trim()
             .toLowerCase();
+
           if (cont === "tidak" || cont === "t") {
             show = false;
           }
+          clearScreen();
         } else {
           console.log("Jumlah tidak valid");
+          await delay(1000);
+          clearScreen();
         }
       } else {
         console.log("Pilihan tidak ada!!");
+        await delay(1000);
+        clearScreen();
       }
     }
-    console.clear();
   }
 };
 
@@ -70,6 +88,8 @@ const categories = async (data, userAnswer) => {
   let show = true;
 
   while (show) {
+    console.clear();
+    process.stdout.write("\x1b[3J\x1b[2J\x1b[H");
     console.log("  ====================== ");
     console.log(" |         MENU         │");
     console.log(" |======================|");
@@ -108,6 +128,8 @@ const categories = async (data, userAnswer) => {
         break;
       case 0:
         show = false;
+        console.clear();
+        process.stdout.write("\x1b[3J\x1b[2J\x1b[H");
         break;
       default:
         console.log("input tidak diterima");
